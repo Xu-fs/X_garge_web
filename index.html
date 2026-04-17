@@ -1,0 +1,296 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Garage Desktop</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark">X</div>
+        <div>
+          <h1 class="brand-title">X Garage</h1>
+          <p class="brand-subtitle">车模车库桌面版</p>
+        </div>
+      </div>
+
+      <nav class="top-nav">
+        <button class="nav-item nav-item-active" data-tab="garage" type="button">
+          <span class="nav-item-title">车库</span>
+        </button>
+        <button class="nav-item" data-tab="add" type="button">
+          <span class="nav-item-title">添加车辆</span>
+        </button>
+        <button class="nav-item" data-tab="profile" type="button">
+          <span class="nav-item-title">我的主页</span>
+        </button>
+      </nav>
+
+      <div class="topbar-note">
+        <p>当前版本为纯前端桌面站点。</p>
+        <p>Excel 导入后端暂未接入，车辆信息保存在当前浏览器本地。</p>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="page page-active" data-page="garage">
+        <div class="page-hero">
+          <div>
+            <p class="eyebrow">Garage</p>
+            <h2>我的车库</h2>
+            <p>双列展示你的车模信息，支持搜索、排序、分类查看、详情浏览和编辑删除。</p>
+          </div>
+        </div>
+
+        <div class="toolbar-stack">
+          <div class="search-row">
+            <label class="search-field">
+              <span>关键词搜索</span>
+              <input id="searchInput" type="text" placeholder="搜索具体型号 / 车辆品牌 / 车模品牌 / 标签 / 备注" />
+            </label>
+          </div>
+
+          <div class="panel-row">
+            <div class="dropdown-card">
+              <button class="dropdown-trigger" id="sortToggle" type="button">
+                <span>排序</span>
+                <span class="dropdown-value" id="sortCurrentText">首字母排序</span>
+              </button>
+              <div class="dropdown-panel hidden" id="sortPanel"></div>
+            </div>
+
+            <div class="dropdown-card">
+              <button class="dropdown-trigger" id="categoryToggle" type="button">
+                <span>分类查看</span>
+                <span class="dropdown-value" id="categoryCurrentText">全部</span>
+              </button>
+              <div class="dropdown-panel hidden" id="categoryPanel">
+                <div class="dropdown-section">
+                  <div class="dropdown-label">分类维度</div>
+                  <div class="chip-grid" id="categoryFieldOptions"></div>
+                </div>
+                <div class="dropdown-section">
+                  <div class="dropdown-label">分类值</div>
+                  <div class="chip-grid" id="categoryValueOptions"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="garage-grid" id="garageGrid"></div>
+        <div class="empty-state hidden" id="garageEmptyState">
+          <h3>还没有匹配的车辆</h3>
+          <p>换个关键词试试，或者直接去添加一台新的车模。</p>
+        </div>
+      </section>
+
+      <section class="page" data-page="add">
+        <div class="page-hero warm-hero">
+          <div>
+            <p class="eyebrow">Add Vehicle</p>
+            <h2>添加车辆</h2>
+            <p>支持多图上传，第一张自动作为封面。颜色和分类标签都支持多值录入。</p>
+          </div>
+          <button class="ghost-button" type="button" disabled>Excel 导入后端暂未开放</button>
+        </div>
+
+        <form class="editor-card" id="vehicleForm">
+          <div class="form-grid">
+            <div class="form-block full-width">
+              <label>车辆图片（可多选）</label>
+              <div class="upload-box">
+                <input id="imageInput" type="file" accept="image/*" multiple />
+                <p>点击选择图片，第一张自动作为封面。</p>
+              </div>
+              <div class="thumb-strip" id="imagePreviewList"></div>
+            </div>
+
+            <label class="form-block">
+              <span>车模品牌</span>
+              <input name="modelBrand" type="text" placeholder="例如：MINI GT" />
+            </label>
+
+            <label class="form-block">
+              <span>编号</span>
+              <input name="serialNumber" type="text" placeholder="例如：1064" />
+            </label>
+
+            <label class="form-block">
+              <span>车辆品牌</span>
+              <input name="vehicleBrand" type="text" placeholder="例如：兰博基尼" />
+            </label>
+
+            <label class="form-block">
+              <span>具体型号</span>
+              <input name="specificModel" type="text" placeholder="例如：飓风GT3 EVO2" />
+            </label>
+
+            <div class="form-block">
+              <label for="colorTextInput">颜色</label>
+              <input id="colorTextInput" name="colorText" type="text" placeholder="例如：紫色、绿色" />
+              <p class="form-hint">用逗号、顿号或空格分隔多个颜色。</p>
+              <button class="toggle-button" id="toggleColorSuggestions" type="button">展开颜色标签</button>
+              <div class="chip-grid hidden" id="colorSuggestionList"></div>
+            </div>
+
+            <div class="form-block">
+              <label for="tagTextInput">分类标签</label>
+              <input id="tagTextInput" name="tagText" type="text" placeholder="例如：GT3、赛道、限量" />
+              <p class="form-hint">输入关键词后，下方会显示匹配标签。</p>
+              <button class="toggle-button" id="toggleTagSuggestions" type="button">展开分类标签</button>
+              <div class="chip-grid hidden" id="tagSuggestionList"></div>
+            </div>
+
+            <label class="form-block">
+              <span>购入时间</span>
+              <input name="purchaseDate" type="date" />
+            </label>
+
+            <label class="form-block">
+              <span>购入价格</span>
+              <input name="purchasePrice" type="text" placeholder="例如：399元" />
+            </label>
+
+            <label class="form-block full-width">
+              <span>备注</span>
+              <textarea name="note" rows="4" placeholder="可以填写这台车的来历、收藏信息或其他备注"></textarea>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit" id="submitVehicleButton">确认添加</button>
+            <button class="ghost-button" type="button" id="resetVehicleButton">重置表单</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="page" data-page="profile">
+        <div class="page-hero cool-hero">
+          <div>
+            <p class="eyebrow">Profile</p>
+            <h2>我的主页</h2>
+            <p>桌面版先使用本地资料模式，你可以自定义头像和昵称，信息会保存在当前浏览器。</p>
+          </div>
+        </div>
+
+        <div class="profile-card">
+          <div class="profile-main">
+            <label class="avatar-editor" for="profileAvatarInput">
+              <input id="profileAvatarInput" type="file" accept="image/*" hidden />
+              <img id="profileAvatarImage" class="profile-avatar-image hidden" alt="头像" />
+              <span id="profileAvatarPlaceholder" class="profile-avatar-placeholder">选择头像</span>
+            </label>
+
+            <div class="profile-fields">
+              <label class="form-block">
+                <span>昵称</span>
+                <input id="profileNicknameInput" type="text" placeholder="请输入昵称" />
+              </label>
+              <div class="profile-stats" id="profileStats"></div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="primary-button" type="button" id="saveProfileButton">保存资料</button>
+            <button class="ghost-button" type="button" id="logoutProfileButton">退出本地资料</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="detailModal">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card detail-modal-card">
+      <button class="modal-close" type="button" data-close-modal>×</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="editModal">
+    <div class="modal-backdrop" data-close-edit></div>
+    <div class="modal-card edit-modal-card">
+      <button class="modal-close" type="button" data-close-edit>×</button>
+      <div class="modal-header">
+        <p class="eyebrow">Edit</p>
+        <h3>编辑车辆</h3>
+      </div>
+      <form class="editor-card compact-editor" id="editVehicleForm"></form>
+    </div>
+  </div>
+
+  <template id="editorFormTemplate">
+    <div class="form-grid">
+      <div class="form-block full-width">
+        <label>车辆图片（可多选）</label>
+        <div class="upload-box">
+          <input data-image-input type="file" accept="image/*" multiple />
+          <p>点击选择图片，第一张自动作为封面。</p>
+        </div>
+        <div class="thumb-strip" data-image-preview-list></div>
+      </div>
+
+      <label class="form-block">
+        <span>车模品牌</span>
+        <input name="modelBrand" type="text" placeholder="例如：MINI GT" />
+      </label>
+
+      <label class="form-block">
+        <span>编号</span>
+        <input name="serialNumber" type="text" placeholder="例如：1064" />
+      </label>
+
+      <label class="form-block">
+        <span>车辆品牌</span>
+        <input name="vehicleBrand" type="text" placeholder="例如：兰博基尼" />
+      </label>
+
+      <label class="form-block">
+        <span>具体型号</span>
+        <input name="specificModel" type="text" placeholder="例如：飓风GT3 EVO2" />
+      </label>
+
+      <div class="form-block">
+        <label>颜色</label>
+        <input name="colorText" data-color-input type="text" placeholder="例如：紫色、绿色" />
+        <p class="form-hint">用逗号、顿号或空格分隔多个颜色。</p>
+        <button class="toggle-button" data-toggle-colors type="button">展开颜色标签</button>
+        <div class="chip-grid hidden" data-color-suggestions></div>
+      </div>
+
+      <div class="form-block">
+        <label>分类标签</label>
+        <input name="tagText" data-tag-input type="text" placeholder="例如：GT3、赛道、限量" />
+        <p class="form-hint">输入关键词后，下方会显示匹配标签。</p>
+        <button class="toggle-button" data-toggle-tags type="button">展开分类标签</button>
+        <div class="chip-grid hidden" data-tag-suggestions></div>
+      </div>
+
+      <label class="form-block">
+        <span>购入时间</span>
+        <input name="purchaseDate" type="date" />
+      </label>
+
+      <label class="form-block">
+        <span>购入价格</span>
+        <input name="purchasePrice" type="text" placeholder="例如：399元" />
+      </label>
+
+      <label class="form-block full-width">
+        <span>备注</span>
+        <textarea name="note" rows="4" placeholder="可以填写这台车的来历、收藏信息或其他备注"></textarea>
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button class="primary-button" type="submit">保存修改</button>
+    </div>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
